@@ -1,0 +1,22 @@
+---
+layout: default
+---
+{% assign start = '2026-12-07' | date: '%s' | plus: 0 %}{% assign stop = '2027-01-29' | date: '%s' | plus: 0 %}{% assign now = site.time | date: '%s' | plus: 0 %}
+{% assign day = now | minus: start | divided_by: 86400 | plus: 1 %}{% assign total = stop | minus: start | divided_by: 86400 | plus: 1 %}
+{% if day > total %}{% assign day = total %}{% endif %}{% if day < 1 %}{% assign day = 0 %}{% endif %}
+<section class="hero">
+  <div class="eyebrow">ROUND 1</div>
+  <h1>예측하고, 지키고,<br>기록한다.</h1>
+  <p>매주 전망 → 시나리오 → 실행 → 회고를 쌓습니다.</p>
+  <div class="progress">
+    <div class="track"><div class="fill" style="width: {{ day | times: 100 | divided_by: total }}%"></div></div>
+    <div class="meta"><span>12/7 시작</span><span>{{ day }}일차 / {{ total }}일</span><span>1/29 마지막 거래일</span></div>
+  </div>
+</section>
+<div class="lists">
+  <div class="list" id="weekly"><h2>주간 계획 · 회고</h2><ul>
+  </ul></div>
+  <div class="list" id="daily"><h2>일별 기록</h2><ul>
+    <li><a href="log/2026-12-15.html">12월 15일 (화)</a></li>
+  </ul></div>
+</div>

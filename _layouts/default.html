@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>{% if page.title and page.url != "/" %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+</head>
+<body class="{% if page.url == '/' %}home{% endif %}">
+<header class="bar">
+  <a class="brand" href="{{ '/' | relative_url }}"><span class="dot"></span>ETF 노트 NH</a>
+  <nav>
+    <a href="{{ '/' | relative_url }}#weekly">주간 계획 · 회고</a>
+    <a href="{{ '/' | relative_url }}#daily">일별 기록</a>
+  </nav>
+</header>
+<main class="page{% if page.dir contains 'log' %} is-log{% endif %}">
+{{ content }}
+</main>
+<script>
+// Tag log category cells and tint signed numbers.
+const chip = {"매매":"user","시세":"alert","뉴스":"news","판단":"claude"};
+document.querySelectorAll("td").forEach(td => {
+  const t = td.textContent.trim();
+  if (chip[t]) td.innerHTML = `<span class="chip ${chip[t]}">${t}</span>`;
+});
+// Log pages: "### 15:15 매매" headings become timeline cards.
+document.querySelectorAll(".is-log h3").forEach(h => {
+  const m = h.textContent.trim().match(/^(\d{1,2}:\d{2})\s+(\S+)/);
+  if (!m) return;
+  const item = document.createElement("section");
+  item.className = "entry " + (chip[m[2]] || "");
+  item.innerHTML = `<div class="when">${m[1]}</div><div class="body"><div class="head"><span class="chip ${chip[m[2]] || ""}">${m[2]}</span></div></div>`;
+  const body = item.querySelector(".body");
+  let n = h.nextElementSibling;
+  while (n && !/^H[1-3]$/.test(n.tagName)) { const next = n.nextElementSibling; body.appendChild(n); n = next; }
+  h.replaceWith(item);
+});
+document.querySelectorAll(".is-log .entry").forEach((e, i, all) => {
+  if (!e.previousElementSibling?.classList.contains("entry")) {
+    const tl = document.createElement("div"); tl.className = "timeline"; e.before(tl);
+    let x = e; while (x && x.classList?.contains("entry")) { const nx = x.nextElementSibling; tl.appendChild(x); x = nx; }
+  }
+});
+document.querySelectorAll("table").forEach(t => {
+  const w = document.createElement("div"); w.className = "scroll";
+  t.parentNode.insertBefore(w, t); w.appendChild(t);
+});
+// Turn published file paths in `code` into links.
+const pub = /^(journal\/[\w-]+|log\/[\d-]+)\.md$/;
+document.querySelectorAll("main code").forEach(c => {
+  const m = c.textContent.trim().match(pub);
+  if (m && !c.closest("a,pre")) { const a = document.createElement("a"); a.href = "{{ '/' | relative_url }}" + m[1] + ".html"; c.replaceWith(a); a.appendChild(c); }
+});
+document.querySelectorAll("main h2[id], main h3[id]").forEach(h => {
+  const a = document.createElement("a"); a.href = "#" + h.id; a.className = "anchor"; a.textContent = "#";
+  h.appendChild(a);
+});
+</script>
+</body>
+</html>
