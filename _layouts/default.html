@@ -13,7 +13,11 @@
 <header class="bar">
   <a class="brand" href="{{ '/' | relative_url }}"><span class="dot"></span>ETF 노트 NH</a>
   <nav>
-    <a href="{{ '/' | relative_url }}#weekly">주간 계획 · 회고</a>
+    <a href="{{ '/' | relative_url }}#market">지수</a>
+    <a href="{{ '/' | relative_url }}#holdings">보유</a>
+    <a href="{{ '/' | relative_url }}#results">결과</a>
+    <a href="{{ '/' | relative_url }}#trades">매매</a>
+    <a href="{{ '/' | relative_url }}#weekly">주간 계획</a>
     <a href="{{ '/' | relative_url }}#daily">일별 기록</a>
   </nav>
 </header>
@@ -23,7 +27,7 @@
 <script>
 // Tag log category cells and tint signed numbers.
 const chip = {"매매":"user","시세":"alert","뉴스":"news","판단":"claude"};
-document.querySelectorAll("td").forEach(td => {
+document.querySelectorAll("table:not(.stack) td").forEach(td => {
   const t = td.textContent.trim();
   if (chip[t]) td.innerHTML = `<span class="chip ${chip[t]}">${t}</span>`;
 });
@@ -45,7 +49,7 @@ document.querySelectorAll(".is-log .entry").forEach((e, i, all) => {
     let x = e; while (x && x.classList?.contains("entry")) { const nx = x.nextElementSibling; tl.appendChild(x); x = nx; }
   }
 });
-document.querySelectorAll("table").forEach(t => {
+document.querySelectorAll("table:not(.stack)").forEach(t => {
   const w = document.createElement("div"); w.className = "scroll";
   t.parentNode.insertBefore(w, t); w.appendChild(t);
 });
@@ -58,6 +62,23 @@ document.querySelectorAll("main code").forEach(c => {
 document.querySelectorAll("main h2[id], main h3[id]").forEach(h => {
   const a = document.createElement("a"); a.href = "#" + h.id; a.className = "anchor"; a.textContent = "#";
   h.appendChild(a);
+});
+// Price charts: crosshair and tooltip (mouse or touch).
+document.querySelectorAll(".chart").forEach(c => {
+  const pts = JSON.parse(c.dataset.pts), h = +c.dataset.h;
+  const line = document.createElement("i"), dot = document.createElement("b"), tip = document.createElement("span");
+  line.className = "x"; dot.className = "dot2"; tip.className = "tip"; c.append(line, dot, tip);
+  const show = e => {
+    const r = c.getBoundingClientRect();
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - r.left) / r.width * (pts.length - 1))));
+    const x = i / (pts.length - 1) * 100;
+    line.style.left = dot.style.left = x + "%"; dot.style.top = pts[i][2] / h * 100 + "%";
+    tip.textContent = pts[i][0] + "  " + pts[i][1].toLocaleString("ko-KR");
+    tip.style.left = x + "%"; tip.style.transform = `translateX(-${x}%)`;
+    c.classList.add("on");
+  };
+  c.addEventListener("pointermove", show); c.addEventListener("pointerdown", show);
+  c.addEventListener("pointerleave", () => c.classList.remove("on"));
 });
 </script>
 </body>
