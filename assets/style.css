@@ -187,3 +187,23 @@ footer { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; color: var(-
   .stack td.why, .stack td.ret, .stack td.wide { grid-column: 1 / -1; }
   .ret > span:first-child { min-width: 0; margin-left: auto; } .bar2 { width: 110px; }
 }
+
+/* weekly board: plan vs actual per weekday, scrolls sideways with the row labels pinned */
+.gridwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 14px; background: var(--tile); }
+table.wk { min-width: 1180px; font-size: 13px; line-height: 1.55; border-collapse: separate; border-spacing: 0; }
+.wk th, .wk td { padding: 7px 9px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); white-space: normal; vertical-align: top; }
+.wk thead th { text-align: center; color: var(--ink); background: var(--soft); }
+.wk tr.dt th { background: color-mix(in srgb, var(--accent) 12%, var(--tile)); font-size: 14px; }
+.wk tr.ev th { font-weight: 600; color: var(--muted); }
+.wk tbody th, .wk thead th:first-child { position: sticky; left: 0; z-index: 1; width: 112px; min-width: 112px; border-left: 0;
+  background: var(--soft); color: var(--ink); font-size: 12.5px; text-align: left; }
+.wk tbody th small { display: block; color: var(--muted); font-weight: 400; }
+.wk td.plan { background: color-mix(in srgb, var(--soft) 55%, var(--tile)); }
+.wk .sec td.sh { font-weight: 700; color: var(--muted); text-align: center; background: var(--soft); }
+.wk tr.note td { background: color-mix(in srgb, var(--user) 5%, var(--tile)); }
+.wk tr.num td { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wk tbody tr:hover { background: none; }
+.act-buy { color: var(--up); } .act-sell { color: var(--down); } .act-hold { color: var(--muted); }
+#rules .miss { color: var(--ink); font-weight: 600; } #rules .hit { color: var(--accent); }
+@media (max-width: 760px) { table.wk { min-width: 980px; font-size: 12.5px; } .wk tbody th, .wk thead th:first-child { width: 88px; min-width: 88px; } }
+.wk td { min-width: 104px; }
